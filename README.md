@@ -8,6 +8,8 @@ ShifaCare is an AI scheduling assistant and reception desk for the fictional Shi
 
 **Live app** · [ShifaCare on Vercel](https://shifacare-rho.vercel.app)
 
+**Demo video** · [Watch the screen recording](https://drive.google.com/file/d/1aYl_n0z0qSzpSxuL2rteNwN_qoO7s3I2/view?usp=drive_link)
+
 ## Run locally
 
 1. Use Node.js 24 and a dedicated, empty PostgreSQL database.
@@ -49,4 +51,3 @@ All five accounts use the exact password `Demo123!`.
 
 Set the environment variables in Vercel, link this repository’s `main` branch, and use the public production domain. The live app uses the production Neon branch. The Gemini-free fallback handles common scheduling phrases and guided slot choices. The app uses shared demo accounts and synthetic data for judging, with no patient registration, doctor portal, or clinical record system.
 
-**Demo video** · To be added before submission.
