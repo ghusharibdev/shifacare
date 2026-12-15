@@ -1,5 +1,11 @@
 # ShifaCare
 
+ShifaCare is an AI scheduling assistant and reception desk for the fictional ShifaCare Family Clinic in Islamabad. Patients can book, move, or cancel appointments using English or Roman Urdu. Reception can see all bookings, filter by clinician and date, view confirmed changes, and reset the demo.
+
+**Team** · Ghusharib Najam (FA23-BCS-054). Add the organizer-assigned team name and remaining members before submission.
+
+**Stack** · Next.js, TypeScript, React, Lucide, CSS, PostgreSQL on Neon, Gemini, and Vercel.
+
 **Live app** · [ShifaCare on Vercel](https://shifacare-rho.vercel.app)
 
 ## Run locally
@@ -19,14 +25,6 @@
 5. Run `npm run typecheck`, `npm test`, and `npm run build`.
 
 Set `CLINIC_TODAY` to change the default demo date of 15 December 2026. The simulated clinic clock starts at 09:00 Pakistan time. The official seed appointment dates are fixed.
-
-## About ShifaCare
-
-ShifaCare is an AI scheduling assistant and reception desk for the fictional ShifaCare Family Clinic in Islamabad. Patients can book, move, or cancel appointments using English or Roman Urdu. Reception can see all bookings, filter by clinician and date, view confirmed changes, and reset the demo.
-
-**Team** · Ghusharib Najam (FA23-BCS-054). Add the organizer-assigned team name and remaining members before submission.
-
-**Stack** · Next.js, TypeScript, React, Lucide, CSS, PostgreSQL on Neon, Gemini, and Vercel.
 
 ## Demo logins
 
