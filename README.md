@@ -39,5 +39,5 @@ All five accounts use the exact password `Demo123!`.
 
 Set the environment variables in Vercel, link this repository’s `main` branch, and use the public production domain. The Gemini-free fallback handles common scheduling phrases and guided slot choices. The app uses shared demo accounts and synthetic data for judging, with no patient registration, doctor portal, or clinical record system.
 
-**Production** · [ShifaCare on Vercel](https://shifacare-rho.vercel.app). Connect the production PostgreSQL database before running the live judging flow.  
+**Production** · [ShifaCare on Vercel](https://shifacare-rho.vercel.app). The app uses the production Neon branch.  
 **Demo video** · To be added before submission.
