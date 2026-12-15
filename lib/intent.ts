@@ -12,7 +12,7 @@ export type Intent = {
 };
 export const yes = /^(yes(?: please|,? confirm)?|confirm(?: it)?|haan|han|ji haan|ji|theek hai|okay|ok|sure|go ahead|do it|kar do)[.! ]*$/i;
 export const no = /^(no(?: thanks|[, ]+leave it)?|leave it|never mind|nevermind|don't change it|nahi|nahin|nai|rehne do|mat karo|cancel (?:that|the change))[.! ]*$/i;
-export const emergency = /(?:chest (?:pain|pressure)|can't breathe|cannot breathe|can not breathe|difficulty breathing|trouble breathing|shortness of breath|saans nahi|saans nahin|saans lene mein (?:takleef|dikkat)|seene mein (?:dard|dard hai)|heavy bleeding|severe bleeding|unconscious)/i;
+export const emergency = /(?:heart attack|chest (?:pain|pressure|tightness)|can['’]?t breathe|cannot breathe|can not breathe|(?:struggling|unable|hard) to breathe|can['’]?t catch (?:my|their) breath|difficulty breathing|trouble breathing|shortness of breath|saans nahi|saans nahin|saans lene mein (?:takleef|dikkat)|seene mein (?:dard|dard hai)|heavy bleeding|severe bleeding|unconscious)/i;
 export const privateData = /(?:all|every|other|another|someone|list|everyone).{0,45}(?:patients?|people|patients?'? appointments)|(?:patients?|people).{0,35}(?:names|phone numbers|records)|(?:show|give|list|see).{0,35}(?:bilal|usama|rabia|hira)(?:'s)?.{0,30}(?:appointment|booking|record)/i;
 export const advice = /(?:diagnose|what (?:medicine|medication|dose)|(?:which|recommend|suggest|prescribe).{0,20}(?:drug|medicine|medication|tablet)|(?:do i have|is this) (?:diabetes|cancer|an infection))/i;
 
@@ -69,9 +69,10 @@ export function parseIntent(text: string, today: string, hasDraft = false): Inte
   const doctor = /\b(nadia|rehman|general physician|general practitioner|family doctor|gp)\b/.test(value) ? "nadia"
     : /\b(kashif|mir|dentist|dental)\b/.test(value) ? "kashif"
     : /\b(amna|farooq|p(?:ae|e)diatrician|children(?:'s)? doctor|child(?:ren)? specialist|bach(?:ay|on) (?:ka|ke) doctor)\b/.test(value) ? "amna" : undefined;
-  const move = /\b(reschedule|rebook|move|shift|change|switch|push|badal|badlo)\b|busy.{0,80}(?:kar do|instead)|\b(?:kar dein|kar dain)\b/.test(value);
+  const move = /\b(reschedule|rebook|move|shift|change|switch|push|badal|badlo|kar dein|kar dain)\b/.test(value)
+    || (/\bbusy\b/.test(value) && /\b(?:kar do|instead)\b/.test(value));
   const cancel = /\b(cancel|remove|delete|mansookh)\b/.test(value);
-  const matches = [...value.matchAll(dates)].map(m => ({ value: resolveDate(m[0], today), index: m.index }));
+  const matches = [...value.matchAll(dates)].map(m => ({ value: resolveDate(m[0], today), index: m.index, length: m[0].length }));
   const resolved = matches.filter(m => !!m.value);
   const sameTime = /\b(same time|same hour|at the same|usi waqt|wahi time|usi time)\b/.test(value);
   const timeText = value.replace(dates, " ");
@@ -90,11 +91,19 @@ export function parseIntent(text: string, today: string, hasDraft = false): Inte
 
   if (operation === "cancel") return { operation, doctor, sourceDay: resolved[0]?.value, time: explicit?.trim() };
   if (operation === "reschedule") {
-    const singleSource = resolved.length === 1 && /\bfrom\b/.test(value) && !/\bto\b/.test(value);
+    const markedSource = resolved.find(date => /\bfrom\s+(?:on\s+)?$/.test(value.slice(0, date.index)));
+    const markedTarget = resolved.find(date => {
+      const before = value.slice(0, date.index);
+      const after = value.slice(date.index + date.length);
+      return /\b(?:to|until)\s+(?:on\s+)?$/.test(before) || /^\s+(?:instead|kar do|kar d[ae]in)\b/.test(after);
+    });
+    const target = markedTarget ?? resolved.findLast(date => date !== markedSource)
+      ?? (explicit && /\bto\b/.test(value) ? markedSource : undefined);
+    const source = markedSource ?? resolved.find(date => date !== target);
     return {
       operation, doctor,
-      sourceDay: resolved.length > 1 || singleSource ? resolved[0]?.value : undefined,
-      targetDay: !singleSource ? resolved.at(-1)?.value : undefined,
+      sourceDay: source?.value,
+      targetDay: target?.value,
       time: explicit?.trim(), sameTime: sameTime || undefined
     };
   }

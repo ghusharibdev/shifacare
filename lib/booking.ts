@@ -119,7 +119,7 @@ async function reserved(tx: Tx, doctor: DoctorId, from: string, exclude?: string
   return new Set(rows.map(row => row.starts_at.toISOString()));
 }
 
-async function alternatives(tx: Tx, doctor: Doctor, day: string, requested: string | undefined, source?: AppointmentRow) {
+async function alternatives(tx: Tx, doctor: Doctor, day: string, requested: string | undefined, source?: AppointmentRow, spreadAcrossDays = false) {
   const today = clinicToday();
   const first = day < today ? today : day;
   const occupied = await reserved(tx, doctor.id, first, source?.id);
@@ -129,7 +129,8 @@ async function alternatives(tx: Tx, doctor: Doctor, day: string, requested: stri
     const date = addDays(first, offset);
     const open = scheduledSlots(doctor, date, today).filter(slot => !occupied.has(slot) && slot !== source?.starts_at.toISOString());
     if (requested) open.sort((a, b) => Math.abs(minutes(timeOf(a)) - minutes(requested)) - Math.abs(minutes(timeOf(b)) - minutes(requested)));
-    results.push(...open.slice(0, 3 - results.length));
+    const limit = spreadAcrossDays && results.length === 0 ? 2 : 3 - results.length;
+    results.push(...open.slice(0, limit));
   }
   return results;
 }
@@ -139,8 +140,8 @@ async function offer(tx: Tx, patient: string, draft: Draft, text: string, offers
   return { ...message(text, offers.length ? "choices" : "info"), choices: offers.map(({ id, label }) => ({ id, label })) };
 }
 
-async function offerSlots(tx: Tx, patient: string, draft: Draft, reason: string, doctor: Doctor, day: string, requested?: string, source?: AppointmentRow) {
-  const slots = await alternatives(tx, doctor, day, requested, source);
+async function offerSlots(tx: Tx, patient: string, draft: Draft, reason: string, doctor: Doctor, day: string, requested?: string, source?: AppointmentRow, spreadAcrossDays = false) {
+  const slots = await alternatives(tx, doctor, day, requested, source, spreadAcrossDays);
   // A new time quoted in chat can be used as shorthand for an offered slot.
   return offer(tx, patient, { ...draft, desired: undefined }, reason + (slots.length ? " Here are the nearest available times." : " The next two weeks have no open slots. Try another date."), slots.map(start => ({
     id: randomUUID(), label: slotLabel(start), patch: { desired: start, targetDay: dayOf(start), time: timeOf(start) }
@@ -214,7 +215,7 @@ async function evaluate(tx: Tx, patient: string, draft: Draft): Promise<Message>
   if (day < today) return offerSlots(tx, patient, draftForSlot, `${dateLabel(day)} has already passed for the clinic.`, doctor, day, hhmm, source);
   if (dow === 0 || dow === 6) return offerSlots(tx, patient, draftForSlot, `The clinic is closed on ${dateLabel(day)}.`, doctor, day, hhmm, source);
   if (!(doctor.days as readonly number[]).includes(dow)) {
-    return offerSlots(tx, patient, draftForSlot, `${doctor.name} doesn’t work on ${dateLabel(day)}.`, doctor, day, hhmm, source);
+    return offerSlots(tx, patient, draftForSlot, `${doctor.name} doesn’t work on ${dateLabel(day)}.`, doctor, day, hhmm, source, true);
   }
   if (!hhmm) return offerSlots(tx, patient, draftForSlot, `Choose a time with ${doctor.name} starting from ${dateLabel(day)}.`, doctor, day, undefined, source);
   const destination = scheduledSlots(doctor, day, today).find(slot => timeOf(slot) === hhmm);
