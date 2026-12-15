@@ -1,0 +1,11 @@
+/node_modules/
+/.next/
+/.vercel/
+/playwright-report/
+/test-results/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.log
+/AI Clinic Booking Assistant - Student Challenge Pack.pdf
